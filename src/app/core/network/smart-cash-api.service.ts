@@ -6,21 +6,33 @@ import {
   ApiResponse,
   AuditIntegrityResponse,
   AuditLogEntity,
+  BackofficeUserEntity,
+  BankDecisionRequest,
   ConfirmOtpResponse,
   CreateAgentRequest,
+  CreateBackofficeUserRequest,
   CreateDisbursementRequest,
   CreditApplicationEntity,
+  CreditProductDto,
+  CreditProductRequest,
+  CreditTypeEntity,
+  CreditTypeRequest,
   DisbursementEntity,
   DocumentSubmissionEntity,
   DocumentType,
   FaeLookupResponse,
   RateParameterEntity,
   RequestOtpResponse,
+  ScadTokenGenerateRequest,
+  ScadTokenGenerateResponse,
+  ScadTokenQueryResponse,
   ScvdFixationOrderDto,
+  SimulationCatalogDto,
   SimulationRequest,
   SimulationResponse,
   SubmitCreditRequest,
   SupportAgentEntity,
+  UpdateBackofficeUserRequest,
   UpdateRateRequest,
   WebBiometricVerifyResponse,
 } from '../models/smart-cash-api.models';
@@ -45,6 +57,19 @@ export class SmartCashApiService {
     );
   }
 
+  // --- 1B. smart-auth: Código de Crédito SCAD ---
+  generateCreditCode(req: ScadTokenGenerateRequest): Observable<ApiResponse<ScadTokenGenerateResponse>> {
+    return this.api.post<ScadTokenGenerateResponse>('/identity/credit-codes/generate', req);
+  }
+
+  queryCreditCode(token: string): Observable<ApiResponse<ScadTokenQueryResponse>> {
+    return this.api.post<ScadTokenQueryResponse>('/identity/credit-codes/query', { token });
+  }
+
+  validateCreditCode(token: string): Observable<ApiResponse<ScadTokenQueryResponse>> {
+    return this.api.post<ScadTokenQueryResponse>('/identity/credit-codes/validate', { token });
+  }
+
   // --- 2. smart-auth: Agentes de Suporte ---
   listAgents(): Observable<ApiResponse<SupportAgentEntity[]>> {
     return this.api.get<SupportAgentEntity[]>('/agents');
@@ -58,6 +83,64 @@ export class SmartCashApiService {
     return this.api.patch<SupportAgentEntity>(`/agents/${encodeURIComponent(agentCode)}/revoke`);
   }
 
+  // --- 2B. smart-auth: Gestão de Utilizadores Web Backoffice ---
+  listUsers(): Observable<ApiResponse<BackofficeUserEntity[]>> {
+    return this.api.get<BackofficeUserEntity[]>('/users');
+  }
+
+  createUser(req: CreateBackofficeUserRequest): Observable<ApiResponse<BackofficeUserEntity>> {
+    return this.api.post<BackofficeUserEntity>('/users', req);
+  }
+
+  updateUser(id: number, req: UpdateBackofficeUserRequest): Observable<ApiResponse<BackofficeUserEntity>> {
+    return this.api.put<BackofficeUserEntity>(`/users/${id}`, req);
+  }
+
+  toggleUserStatus(id: number, active: boolean): Observable<ApiResponse<BackofficeUserEntity>> {
+    return this.api.patch<BackofficeUserEntity>(`/users/${id}/status`, { active });
+  }
+
+  resetUserPassword(id: number, newPassword: string): Observable<ApiResponse<Record<string, unknown>>> {
+    return this.api.patch<Record<string, unknown>>(`/users/${id}/reset-password`, { newPassword });
+  }
+
+  // --- 2C. smart-credit: Parametrização Banco Smart (Tipos e Produtos) ---
+  getSimulationCatalog(): Observable<ApiResponse<SimulationCatalogDto>> {
+    return this.api.get<SimulationCatalogDto>('/simulations/parameters');
+  }
+
+  listCreditTypes(includeInactive = true): Observable<ApiResponse<CreditTypeEntity[]>> {
+    return this.api.get<CreditTypeEntity[]>(`/credit-types?includeInactive=${includeInactive}`);
+  }
+
+  createCreditType(req: CreditTypeRequest): Observable<ApiResponse<CreditTypeEntity>> {
+    return this.api.post<CreditTypeEntity>('/credit-types', req);
+  }
+
+  updateCreditType(id: number, req: CreditTypeRequest): Observable<ApiResponse<CreditTypeEntity>> {
+    return this.api.put<CreditTypeEntity>(`/credit-types/${id}`, req);
+  }
+
+  toggleCreditTypeStatus(id: number, active: boolean): Observable<ApiResponse<CreditTypeEntity>> {
+    return this.api.patch<CreditTypeEntity>(`/credit-types/${id}/status`, { active });
+  }
+
+  listCreditProducts(includeInactive = true): Observable<ApiResponse<CreditProductDto[]>> {
+    return this.api.get<CreditProductDto[]>(`/credit-products?includeInactive=${includeInactive}`);
+  }
+
+  createCreditProduct(req: CreditProductRequest): Observable<ApiResponse<CreditProductDto>> {
+    return this.api.post<CreditProductDto>('/credit-products', req);
+  }
+
+  updateCreditProduct(id: number, req: CreditProductRequest): Observable<ApiResponse<CreditProductDto>> {
+    return this.api.put<CreditProductDto>(`/credit-products/${id}`, req);
+  }
+
+  toggleCreditProductStatus(id: number, active: boolean): Observable<ApiResponse<CreditProductDto>> {
+    return this.api.patch<CreditProductDto>(`/credit-products/${id}/status`, { active });
+  }
+
   // --- 3. smart-credit: Simulador, Taxas e Pedidos de Crédito ---
   simulateCredit(req: SimulationRequest): Observable<ApiResponse<SimulationResponse>> {
     return this.api.post<SimulationResponse>('/simulations', req);
@@ -69,6 +152,20 @@ export class SmartCashApiService {
 
   listCredits(): Observable<ApiResponse<CreditApplicationEntity[]>> {
     return this.api.get<CreditApplicationEntity[]>('/credits');
+  }
+
+  listPendingBankApproval(): Observable<ApiResponse<CreditApplicationEntity[]>> {
+    return this.api.get<CreditApplicationEntity[]>('/credits/pending-bank-approval');
+  }
+
+  applyBankDecision(
+    applicationId: string,
+    req: BankDecisionRequest
+  ): Observable<ApiResponse<CreditApplicationEntity>> {
+    return this.api.post<CreditApplicationEntity>(
+      `/credits/${encodeURIComponent(applicationId)}/bank-decision`,
+      req
+    );
   }
 
   submitCredit(

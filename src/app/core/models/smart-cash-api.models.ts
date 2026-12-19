@@ -16,6 +16,10 @@ export interface ApiResponse<T> {
 export type CreditApplicationStatus =
   | 'SIMULATED'
   | 'PENDING_AML_KYC'
+  | 'PENDING_BANK_APPROVAL'
+  | 'APPROVED_BY_BANK'
+  | 'REJECTED_BY_BANK'
+  | 'FORWARDED_WITH_CREDIT_CODE'
   | 'MRF_PREVENTIVE_BLOCK'
   | 'AWAITING_FAE_WEB_APPROVAL'
   | 'AWAITING_PHYSICAL_GUARANTEE'
@@ -40,6 +44,8 @@ export type DocumentType =
 
 export type BackendRole =
   | 'ROLE_ADMIN'
+  | 'ROLE_BANK_OFFICER'
+  | 'ROLE_AUDITOR'
   | 'ROLE_SUPPORT_AGENT'
   | 'ROLE_FAE';
 
@@ -52,12 +58,16 @@ export interface CreditStatusMeta {
 export const CREDIT_STATUS_META: Record<CreditApplicationStatus, CreditStatusMeta> = {
   SIMULATED: { label: 'Simulado', shortLabel: 'Simulado', tone: 'neutral' },
   PENDING_AML_KYC: { label: 'Pendente AML/KYC', shortLabel: 'AML/KYC', tone: 'warning' },
-  MRF_PREVENTIVE_BLOCK: { label: 'Bloqueio Preventivo MRF', shortLabel: 'MRF Preventivo', tone: 'info' },
-  AWAITING_FAE_WEB_APPROVAL: { label: 'Aguarda Aprovação Web (OTP)', shortLabel: 'Aguarda OTP', tone: 'warning' },
+  PENDING_BANK_APPROVAL: { label: 'Pendente Aprovação Banco', shortLabel: 'Pend. Banco', tone: 'warning' },
+  APPROVED_BY_BANK: { label: 'Aprovado pelo Banco Smart', shortLabel: 'Aprov. Banco', tone: 'info' },
+  REJECTED_BY_BANK: { label: 'Rejeitado pelo Banco Smart', shortLabel: 'Rej. Banco', tone: 'danger' },
+  FORWARDED_WITH_CREDIT_CODE: { label: 'Encaminhado c/ Cód. Crédito', shortLabel: 'Encaminhado', tone: 'info' },
+  MRF_PREVENTIVE_BLOCK: { label: 'Bloqueio Preventivo', shortLabel: 'Preventivo', tone: 'info' },
+  AWAITING_FAE_WEB_APPROVAL: { label: 'Aguarda Aprovação FAE', shortLabel: 'Aguarda FAE', tone: 'warning' },
   AWAITING_PHYSICAL_GUARANTEE: { label: 'Aguarda Garantia Física', shortLabel: 'Garantia', tone: 'warning' },
-  APPROVED_BY_FAE: { label: 'Aprovado pelo FAE (SCVD + OTP)', shortLabel: 'Aprovado FAE', tone: 'info' },
+  APPROVED_BY_FAE: { label: 'Aprovado pelo FAE', shortLabel: 'Aprovado FAE', tone: 'info' },
   REJECTED_BY_FAE: { label: 'Rejeitado pelo FAE', shortLabel: 'Rejeitado FAE', tone: 'danger' },
-  MRF_CONFIRMED: { label: 'MRF Confirmada', shortLabel: 'MRF Confirmada', tone: 'info' },
+  MRF_CONFIRMED: { label: 'Fixação Confirmada', shortLabel: 'Confirmada', tone: 'info' },
   DISBURSED: { label: 'Desembolsado', shortLabel: 'Desembolsado', tone: 'success' },
   FAILED: { label: 'Falhado', shortLabel: 'Falhado', tone: 'danger' },
 };
@@ -170,6 +180,14 @@ export interface SubmitCreditRequest {
   destinationAccountOrPhone: string;
   operationType?: string;
   agentCode?: string;
+  productCode?: string;
+  creditCode?: string;
+}
+
+export interface BankDecisionRequest {
+  decision: 'APPROVE' | 'REJECT';
+  notes?: string;
+  creditCodeOverride?: string;
 }
 
 export interface CreditApplicationEntity {
@@ -178,6 +196,12 @@ export interface CreditApplicationEntity {
   idempotencyKey?: string;
   nuit: string;
   operationType: string;
+  productCode?: string;
+  creditCode?: string;
+  creditCodeValidated?: boolean;
+  bankApprovedBy?: string;
+  bankApprovedAt?: string;
+  bankDecisionNotes?: string;
   requestedAmountMzn: number;
   termMonths: number;
   monthlyInstallmentMzn: number;
@@ -190,6 +214,150 @@ export interface CreditApplicationEntity {
   physicalGuaranteeConfirmed: boolean;
   status: CreditApplicationStatus;
   createdAt: string;
+}
+
+// --- smart-auth: Backoffice Users ---
+export interface BackofficeUserEntity {
+  id: number;
+  username: string;
+  fullName: string;
+  email: string;
+  phoneNumber?: string;
+  role: BackendRole;
+  department?: string;
+  active: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface UserLoginRequest {
+  usernameOrEmail: string;
+  password: string;
+}
+
+export interface UserLoginResponse {
+  id: number;
+  username: string;
+  fullName: string;
+  email: string;
+  role: BackendRole;
+  department: string;
+  token: string;
+}
+
+export interface CreateBackofficeUserRequest {
+  username: string;
+  fullName: string;
+  email: string;
+  phoneNumber?: string;
+  role: BackendRole;
+  department?: string;
+  password: string;
+}
+
+export interface UpdateBackofficeUserRequest {
+  fullName: string;
+  email: string;
+  phoneNumber?: string;
+  role: BackendRole;
+  department?: string;
+  active?: boolean;
+}
+
+// --- smart-auth: SCAD Credit Codes ---
+export interface ScadTokenGenerateRequest {
+  escopo?: string;
+  nuit: string;
+  organico: string;
+  numeroTelefone: string;
+  shareMyInfo?: boolean;
+}
+
+export interface ScadTokenGenerateResponse {
+  token: string;
+  nuit: string;
+  message: string;
+}
+
+export interface ScadTokenQueryResponse {
+  token: string;
+  valid: boolean;
+  nuit: string;
+  organicCode?: string;
+  scope?: string;
+  message?: string;
+  fullName?: string;
+  email?: string;
+  phoneNumber?: string;
+  organicDescription?: string;
+  assignmentStatus?: string;
+  careerDescription?: string;
+  rendimentoMensal?: number;
+}
+
+// --- smart-credit: Parameterization (Banco Smart Single Institution) ---
+export interface CreditTypeEntity {
+  id: number;
+  code: string;
+  description: string;
+  referenceInterestRate: number;
+  minimumAmortizationTime: number;
+  maximumAmortizationTime: number;
+  maximumEffortRate: number;
+  active: boolean;
+}
+
+export interface CreditTypeRequest {
+  code: string;
+  description: string;
+  referenceInterestRate: number;
+  minimumAmortizationTime: number;
+  maximumAmortizationTime: number;
+  maximumEffortRate: number;
+  active?: boolean;
+}
+
+export interface CreditProductDto {
+  id: number;
+  code: string;
+  description: string;
+  creditTypeId: number;
+  creditTypeCode: string;
+  creditTypeDescription: string;
+  bankName: string;
+  interestRate: number;
+  minimumPrincipal: number;
+  maximumPrincipal: number;
+  minimumPaymentPeriod: number;
+  maximumPaymentPeriod: number;
+  insurancePercent: number;
+  stampDutyPercent: number;
+  processingFeePercent: number;
+  physicalGuaranteeThreshold: number;
+  maximumEffortRate: number;
+  active: boolean;
+}
+
+export interface CreditProductRequest {
+  code: string;
+  description: string;
+  creditTypeId: number;
+  interestRate: number;
+  minimumPrincipal: number;
+  maximumPrincipal: number;
+  minimumPaymentPeriod: number;
+  maximumPaymentPeriod: number;
+  insurancePercent?: number;
+  stampDutyPercent?: number;
+  processingFeePercent?: number;
+  physicalGuaranteeThreshold?: number;
+  active?: boolean;
+}
+
+export interface SimulationCatalogDto {
+  institutionName: string;
+  creditTypes: CreditTypeEntity[];
+  products: CreditProductDto[];
 }
 
 export interface AmlKycScreenRequest {

@@ -1,7 +1,13 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
-import { ApiResponse, AgentLoginRequest, AgentLoginResponse } from '../models/smart-cash-api.models';
+import {
+  ApiResponse,
+  AgentLoginRequest,
+  AgentLoginResponse,
+  UserLoginRequest,
+  UserLoginResponse,
+} from '../models/smart-cash-api.models';
 import { ApiClientService } from '../network/api-client.service';
 import { AdminPermission, AuthSession, ROLE_POLICY, roleHasPermission } from './rbac.model';
 
@@ -38,6 +44,26 @@ export class AuthService {
     const current = this._session();
     return current ? ROLE_POLICY[current.role] : null;
   });
+
+  /**
+   * Login real de Utilizador Interno do Portal Web Backoffice (`POST /api/v1/users/login`).
+   * Devolve JWT assinado com o perfil real (ROLE_ADMIN, ROLE_BANK_OFFICER ou ROLE_AUDITOR).
+   */
+  loginBackofficeUser(request: UserLoginRequest): Observable<ApiResponse<UserLoginResponse>> {
+    return this.api.post<UserLoginResponse>('/users/login', request).pipe(
+      tap((res) => {
+        if (res.success && res.data) {
+          this.persistSession({
+            actorId: res.data.username,
+            displayName: res.data.fullName || res.data.username,
+            role: res.data.role,
+            accessToken: res.data.token,
+            authenticatedAt: new Date().toISOString(),
+          });
+        }
+      })
+    );
+  }
 
   /**
    * Login real de Agente de Suporte via `POST /api/v1/agents/login` (TTL + Device Binding).

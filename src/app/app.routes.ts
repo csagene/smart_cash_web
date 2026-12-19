@@ -44,6 +44,20 @@ export const routes: Routes = [
           import('./features/credits/credits-page.component').then((m) => m.CreditsPageComponent),
       },
       {
+        path: 'parameterization',
+        canActivate: [permissionGuard('MANAGE_PARAMETERIZATION')],
+        loadComponent: () =>
+          import('./features/parameterization/parameterization-page.component').then(
+            (m) => m.ParameterizationPageComponent
+          ),
+      },
+      {
+        path: 'users',
+        canActivate: [permissionGuard('MANAGE_USERS')],
+        loadComponent: () =>
+          import('./features/users/users-page.component').then((m) => m.UsersPageComponent),
+      },
+      {
         path: 'agents',
         canActivate: [permissionGuard('MANAGE_AGENTS')],
         loadComponent: () =>

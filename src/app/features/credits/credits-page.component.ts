@@ -119,6 +119,16 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
             </mat-form-field>
 
             <mat-form-field appearance="outline">
+              <mat-label>Código de Crédito (Token SCAD)</mat-label>
+              <input matInput name="creditCode" [(ngModel)]="newCredit.creditCode" placeholder="Ex: credsncb-MYEW92" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Produto Banco Smart</mat-label>
+              <input matInput name="productCode" [(ngModel)]="newCredit.productCode" placeholder="SMART_CONSUMO_FAE" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
               <mat-label>Tipo de Operação</mat-label>
               <mat-select name="opType" [(ngModel)]="newCredit.operationType">
                 <mat-option value="NEW_LOAN">NEW_LOAN</mat-option>
@@ -244,7 +254,15 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
                 </p>
               </div>
               <div>
-                <p class="text-brand-muted">Referência MRF / SCVD</p>
+                <p class="text-brand-muted">Código de Crédito (Token)</p>
+                <p class="font-mono font-bold text-brand-primary">{{ app.creditCode || '—' }}</p>
+              </div>
+              <div>
+                <p class="text-brand-muted">Produto Banco Smart</p>
+                <p class="font-mono font-semibold text-brand-ink">{{ app.productCode || 'SMART_CONSUMO_FAE' }}</p>
+              </div>
+              <div>
+                <p class="text-brand-muted">Referência do Processo</p>
                 <p class="font-mono font-semibold text-brand-ink">{{ app.mrfReference || '—' }}</p>
               </div>
               <div>
@@ -260,6 +278,40 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
                 </p>
               </div>
             </div>
+
+            @if (app.status === 'PENDING_BANK_APPROVAL' && auth.hasPermission('APPROVE_CREDITS')) {
+              <div class="rounded-2xl border border-brand-primary/30 bg-brand-soft/60 p-4 space-y-3">
+                <p class="text-xs font-bold text-brand-navy flex items-center gap-1.5">
+                  <mat-icon class="!text-[18px] !w-[18px] !h-[18px] text-brand-primary">gavel</mat-icon>
+                  Decisão do Banco Smart (Aprovar & Encaminhar com Código de Crédito)
+                </p>
+                <mat-form-field appearance="outline" class="w-full !mb-[-1em]">
+                  <mat-label>Observações da Mesa de Crédito</mat-label>
+                  <input matInput [(ngModel)]="decisionNotes" placeholder="Ex: Margem e documentação conferidas." />
+                </mat-form-field>
+                <div class="grid grid-cols-2 gap-2.5 pt-2">
+                  <button
+                    mat-flat-button
+                    color="primary"
+                    class="!rounded-xl !text-white banco-smart-orange-gradient"
+                    [disabled]="deciding()"
+                    (click)="applyBankDecision(app, 'APPROVE')"
+                  >
+                    <mat-icon class="mr-1">check_circle</mat-icon>
+                    Aprovar & Encaminhar
+                  </button>
+                  <button
+                    mat-stroked-button
+                    class="!rounded-xl !border-rose-300 !text-rose-700"
+                    [disabled]="deciding()"
+                    (click)="applyBankDecision(app, 'REJECT')"
+                  >
+                    <mat-icon class="mr-1">cancel</mat-icon>
+                    Rejeitar
+                  </button>
+                </div>
+              </div>
+            }
 
             @if (app.requiresPhysicalGuarantee && !app.physicalGuaranteeConfirmed && auth.hasPermission('CONFIRM_GUARANTEE')) {
               <button
@@ -368,8 +420,11 @@ export class CreditsPageComponent implements OnInit {
 
   readonly loading = signal(false);
   readonly submitting = signal(false);
+  readonly deciding = signal(false);
   readonly errorMessage = signal('');
   readonly showSubmitForm = signal(false);
+
+  decisionNotes = '';
 
   readonly applications = signal<CreditApplicationEntity[]>([]);
   readonly documents = signal<DocumentSubmissionEntity[]>([]);
@@ -387,6 +442,8 @@ export class CreditsPageComponent implements OnInit {
     disbursementChannel: 'CONTA_BANCO_SMART' as DisbursementChannel,
     destinationAccountOrPhone: '',
     operationType: 'NEW_LOAN',
+    productCode: 'SMART_CONSUMO_FAE',
+    creditCode: '',
   };
 
   readonly statusMeta = CREDIT_STATUS_META;
@@ -469,6 +526,8 @@ export class CreditsPageComponent implements OnInit {
         destinationAccountOrPhone: this.newCredit.destinationAccountOrPhone.trim(),
         operationType: this.newCredit.operationType,
         agentCode: this.auth.session()?.agentCode,
+        productCode: this.newCredit.productCode?.trim() || undefined,
+        creditCode: this.newCredit.creditCode?.trim() || undefined,
       })
       .subscribe({
         next: (res) => {
@@ -482,6 +541,27 @@ export class CreditsPageComponent implements OnInit {
         },
         error: (err) => {
           this.submitting.set(false);
+          this.snackBar.open(extractApiErrorMessage(err), 'Fechar', { duration: 5000 });
+        },
+      });
+  }
+
+  applyBankDecision(app: CreditApplicationEntity, decision: 'APPROVE' | 'REJECT'): void {
+    this.deciding.set(true);
+    this.api
+      .applyBankDecision(app.applicationId, {
+        decision,
+        notes: this.decisionNotes.trim() || undefined,
+      })
+      .subscribe({
+        next: (res) => {
+          this.deciding.set(false);
+          this.decisionNotes = '';
+          this.snackBar.open(res.message, 'OK', { duration: 4000 });
+          this.loadCredits();
+        },
+        error: (err) => {
+          this.deciding.set(false);
           this.snackBar.open(extractApiErrorMessage(err), 'Fechar', { duration: 5000 });
         },
       });

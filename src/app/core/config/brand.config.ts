@@ -52,16 +52,16 @@ export interface BrandConfig {
 }
 
 export const BANCO_SMART_BRAND_CONFIG: BrandConfig = {
-  appName: 'Smart Cash',
-  adminTitle: 'Smart Cash Admin',
+  appName: 'Banco Smart',
+  adminTitle: 'Banco Smart Backoffice',
   institutionName: 'Banco Smart',
-  tagline: 'Plataforma de Crédito Digital Consignado FAE',
+  tagline: 'Plataforma Digital de Crédito Consignado FAE',
   currencyCode: 'MZN',
   currencySymbol: 'MT',
-  primaryColor: '#0E5A46',
-  accentColor: '#1D8F6E',
+  primaryColor: '#FF6B00',
+  accentColor: '#0B1F3A',
   minBiometricConfidence: 0.95,
-  apiBaseUrl: 'http://localhost:8080/api/v1',
+  apiBaseUrl: 'http://172.31.4.58:8080/api/v1',
   supportedDisbursementChannels: [
     {
       id: 'conta_smart',

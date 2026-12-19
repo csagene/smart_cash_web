@@ -1,88 +1,88 @@
 @use '@angular/material' as mat;
 
 /* ==========================================================================
-   Banco Smart — Angular Material 3 White Label Theme
+   Banco Smart — Angular Material 3 Theme (Deep Navy + Laranja Vibrante)
    ========================================================================== */
 
-$banco-smart-primary: (
+$banco-smart-orange: (
   0: #000000,
-  10: #002117,
-  20: #00382a,
-  25: #064535,
-  30: #0e5a46,
-  35: #146851,
-  40: #18775d,
-  50: #1d8f6e,
-  60: #3aa987,
-  70: #5bc5a2,
-  80: #7be1bd,
-  90: #9bfed8,
-  95: #c9ffea,
-  98: #e7fff5,
-  99: #f4fff9,
+  10: #331200,
+  20: #552000,
+  25: #682800,
+  30: #7c3100,
+  35: #913a00,
+  40: #d95600,
+  50: #ff6b00,
+  60: #ff852d,
+  70: #ffa15c,
+  80: #ffbe8e,
+  90: #ffddc4,
+  95: #fff0e4,
+  98: #fff8f3,
+  99: #fffcfa,
   100: #ffffff,
   secondary: (
     0: #000000,
-    10: #0a2019,
-    20: #1e352e,
-    25: #294039,
-    30: #354c44,
-    35: #405850,
-    40: #4c635b,
-    50: #657c73,
-    60: #7e968d,
-    70: #99b1a7,
-    80: #b4cdc2,
-    90: #cfe9de,
-    95: #ddf7ec,
-    98: #edfff7,
-    99: #f5fffa,
+    10: #061325,
+    20: #0b1f3a,
+    25: #102a4e,
+    30: #153462,
+    35: #1e4276,
+    40: #28508a,
+    50: #4069a5,
+    60: #5b83c0,
+    70: #789fdc,
+    80: #9cbcf8,
+    90: #d4e3ff,
+    95: #ebf2ff,
+    98: #f8faff,
+    99: #fdfeff,
     100: #ffffff,
   ),
   neutral: (
     0: #000000,
-    4: #0b110f,
-    6: #101614,
-    10: #10241e,
-    12: #1c2220,
-    17: #262d2a,
-    20: #2b3230,
-    22: #303735,
-    24: #353c39,
-    25: #373e3b,
-    30: #424946,
-    35: #4e5552,
-    40: #59605d,
-    50: #727976,
-    60: #8c938f,
-    70: #a6ada9,
-    80: #c1c8c4,
-    87: #d5dcd8,
-    90: #dde4e0,
-    92: #e3eae6,
-    94: #e9f0ec,
-    95: #edf4f0,
-    96: #f0f6f3,
-    98: #f3f6f5,
-    99: #f8faf9,
+    4: #061325,
+    6: #0b1f3a,
+    10: #0f172a,
+    12: #1e293b,
+    17: #273449,
+    20: #334155,
+    22: #3b4a5e,
+    24: #445368,
+    25: #475569,
+    30: #526176,
+    35: #64748b,
+    40: #6e7f96,
+    50: #8796ab,
+    60: #94a3b8,
+    70: #b0bccb,
+    80: #cbd5e1,
+    87: #dce3ec,
+    90: #e2e8f0,
+    92: #e8edf4,
+    94: #eef2f7,
+    95: #f1f5f9,
+    96: #f4f6fa,
+    98: #f8fafc,
+    99: #fcfdff,
     100: #ffffff,
   ),
   neutral-variant: (
     0: #000000,
-    10: #141e1b,
-    20: #29332f,
-    25: #343e3a,
-    30: #3f4945,
-    35: #4b5551,
-    40: #57615d,
-    50: #6f7a75,
-    60: #89948f,
-    70: #a3aea9,
-    80: #bec9c4,
-    90: #dae5e0,
-    95: #e8f3ee,
-    98: #f2fcf7,
-    99: #f7fffb,
+    10: #1e293b,
+    20: #334155,
+    25: #3f4e63,
+    30: #475569,
+    35: #556478,
+    40: #64748b,
+    50: #7c8ca3,
+    60: #94a3b8,
+    70: #b0bccb,
+    80: #cbd5e1,
+    90: #e2e8f0,
+    95: #f1f5f9,
+    98: #f8fafc,
+    99: #fcfdff,
     100: #ffffff,
   ),
   error: (
@@ -110,7 +110,7 @@ html {
   @include mat.theme(
     (
       color: (
-        primary: $banco-smart-primary,
+        primary: $banco-smart-orange,
         theme-type: light,
       ),
       typography: (
@@ -123,11 +123,13 @@ html {
 }
 
 :root {
-  --brand-primary: #0e5a46;
-  --brand-accent: #1d8f6e;
-  --brand-ink: #10241e;
-  --brand-surface: #f3f6f5;
-  --brand-border: #e3ece8;
+  --brand-primary: #ff6b00;
+  --brand-accent: #ff922b;
+  --brand-navy: #0b1f3a;
+  --brand-navy-deep: #061325;
+  --brand-ink: #0f172a;
+  --brand-surface: #f4f6fa;
+  --brand-border: #e2e8f0;
 }
 
 html,
@@ -139,7 +141,14 @@ body {
   color: var(--brand-ink);
 }
 
-/* Compatibilidade Tailwind CSS v4 Preflight + Angular Material MDC */
+.banco-smart-gradient {
+  background: linear-gradient(135deg, #061325 0%, #0b1f3a 48%, #2b2a4c 78%, #9a3e12 100%);
+}
+
+.banco-smart-orange-gradient {
+  background: linear-gradient(90deg, #ff6b00 0%, #ff922b 100%);
+}
+
 .mdc-notched-outline__notch {
   border-right: none !important;
 }
@@ -154,7 +163,7 @@ body {
 .mat-mdc-card {
   --mdc-elevated-card-container-color: #ffffff;
   --mdc-outlined-card-container-color: #ffffff;
-  --mdc-outlined-card-outline-color: #e3ece8;
+  --mdc-outlined-card-outline-color: #e2e8f0;
   border-radius: 18px !important;
 }
 
@@ -176,7 +185,6 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Scrollbar subtil para tabelas e barra lateral */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
@@ -187,10 +195,10 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #c9d9d2;
+  background: #cbd5e1;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #9db7ac;
+  background: #94a3b8;
 }
