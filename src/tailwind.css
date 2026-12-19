@@ -1,0 +1,23 @@
+@import 'tailwindcss';
+
+/* ==========================================================================
+   Banco Smart — Smart Cash Admin (Tailwind CSS v4 Design Tokens)
+   Alinhado com smart_cash_mobile (BrandConfig & AppTheme)
+   ========================================================================== */
+
+@theme {
+  --color-brand-primary: #0e5a46;
+  --color-brand-primary-dark: #093f31;
+  --color-brand-accent: #1d8f6e;
+  --color-brand-soft: #e7f4ef;
+  --color-brand-surface: #f3f6f5;
+  --color-brand-card: #ffffff;
+  --color-brand-border: #e3ece8;
+  --color-brand-input: #f8faf9;
+  --color-brand-input-border: #d5e1dc;
+  --color-brand-ink: #10241e;
+  --color-brand-muted: #536660;
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Inter', sans-serif;
+}
